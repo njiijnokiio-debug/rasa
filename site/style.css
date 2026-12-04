@@ -90,10 +90,10 @@ em { color: #536747; font-weight: inherit; }
 .about-images img { position: absolute; width: 75%; border-radius: var(--radius); object-fit: cover; }
 .about-images .about-main { inset: 0 auto auto 0; height: 87%; object-position: 50% 58%; }
 .about-images .about-detail { inset: auto 0 0 auto; width: 53%; height: 53%; border: 6px solid var(--white); }
-.feature-row, .mission-grid, .program-grid, .teacher-grid, .story-grid, .review-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.feature-row, .mission-grid, .program-grid, .story-grid, .review-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
 .feature-row { margin-top: 52px; }
 .feature-row article { padding: 22px 19px 14px 0; border-top: 1px solid var(--border); }
-.feature-row p, .program p, .story-grid p, .teacher p { margin-top: 12px; color: var(--muted); }
+.feature-row p, .program p, .story-grid p { margin-top: 12px; color: var(--muted); }
 .feature-mark { color: var(--ochre); display: inline-block; font-size: 1.5rem; margin-bottom: 14px; line-height: 1; }
 .mission { background: var(--sage); }
 .mission-grid { position: relative; isolation: isolate; margin: 35px auto 0; max-width: 1010px; gap: clamp(18px,4vw,52px); }
@@ -112,12 +112,25 @@ em { color: #536747; font-weight: inherit; }
 .program:nth-child(3) { background: var(--sage); }
 .grade { display: inline-flex; margin-bottom: 18px; font-size: .81rem; color: var(--green); font-weight: 700; padding: 4px 11px; border: 1px solid #a8af98; border-radius: 999px; }
 .teachers { background: var(--white); }
-.teacher { padding: 13px 13px 21px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper); }
-.teacher > :not(img, .teacher-portrait) { margin-inline: 8px; }
-.teacher > img, .teacher-portrait { width: 100%; aspect-ratio: 4/3; height: auto; border-radius: 14px; margin-bottom: 17px; object-fit: cover; }
-.teacher-portrait { background: radial-gradient(ellipse at 42% 23%,#f0f1e7,#dce2cc 74%); display: grid; place-items: center; }
-.teacher-portrait span { position: relative; display: block; width: 68px; height: 36px; margin-top: 28px; background: #bac6ab; border-radius: 64px 64px 12px 12px; }
-.teacher-portrait span::before { content: ""; position: absolute; width: 34px; height: 34px; top: -38px; left: 17px; background: inherit; border-radius: 50%; }
+.teacher-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(13px,1.7vw,23px); }
+.teacher { display: grid; grid-template-columns: minmax(0,.76fr) minmax(0,1fr); gap: clamp(12px,1.5vw,22px); align-items: start; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper); }
+.teacher-portrait { position: relative; overflow: hidden; width: 100%; aspect-ratio: 4/5; border-radius: 14px; background: var(--sage); }
+.teacher-portrait img { position: absolute; top: var(--crop-top,0%); left: var(--crop-left,0%); width: var(--crop-width,100%); max-width: none; height: auto; }
+.teacher-portrait[data-portrait="music"] { --crop-width: 138.46%; --crop-left: -31.15%; --crop-top: -.82%; }
+.teacher-portrait[data-portrait="elena"] { --crop-width: 200%; --crop-left: -100%; --crop-top: -37.25%; }
+.teacher-portrait[data-portrait="svetlana"] { --crop-width: 139.13%; --crop-left: -35.65%; }
+.teacher-portrait[data-portrait="anna"] { --crop-width: 143.23%; --crop-left: -27.72%; --crop-top: -85.81%; }
+.teacher-profile { min-width: 0; padding: 9px 8px 11px 0; }
+.teacher-profile h3 { font-size: clamp(1.26rem,2vw,1.69rem); text-wrap: balance; }
+.teacher-role { margin-top: 6px; color: var(--green-dark); font-size: .88rem; font-weight: 600; line-height: 1.45; }
+.teacher-bio { margin-top: 11px; color: var(--muted); font-size: .94rem; line-height: 1.56; }
+.teacher-quote { margin: 16px 0 0; padding-left: 11px; border-left: 2px solid #aeb99e; color: var(--green-dark); font: italic 1.1rem/1.5 var(--display); }
+.teacher-profile [data-field]:empty { display: none; }
+@media (max-width: 1050px) {
+  .teacher { grid-template-columns: minmax(0,1fr); }
+  .teacher-portrait { width: min(100%, 320px); justify-self: center; }
+  .teacher-profile { padding-inline: 5px; }
+}
 .story-grid img { width: 100%; aspect-ratio: 1.32; border-radius: var(--radius); object-fit: cover; margin-bottom: 19px; }
 .summer { background: #efe8d8; }
 .summer-image img { width: 100%; aspect-ratio: 1.14; object-fit: cover; border-radius: 44% 44% var(--radius) var(--radius) / 29% 29% var(--radius) var(--radius); }
@@ -247,6 +260,7 @@ textarea { resize: vertical; }
   .hero-note { right: 0; bottom: -5px; }
   .about-grid .section-copy { grid-row: 1; }
   .feature-row, .program-grid, .teacher-grid, .story-grid { grid-template-columns: 1fr; }
+  .teacher-portrait { width: 100%; max-width: 340px; }
   .feature-row { margin-top: 29px; gap: 7px; }
   .feature-row article { padding-top: 14px; }
   .feature-mark { margin-bottom: 9px; }

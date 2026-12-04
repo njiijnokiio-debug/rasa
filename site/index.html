@@ -102,12 +102,18 @@
   <section id="teachers" class="section teachers">
     <div class="shell">
       <div class="section-head"><div><p class="eyebrow"><span></span>Наши педагоги</p><h2>Люди, которые помогают детям расти.</h2></div><p>В «Расе» важно хорошо знать свой предмет, уметь заинтересовать ребёнка и поддержать его на пути к самостоятельности.</p></div>
-      <div class="teacher-grid">
-        <article class="teacher placeholder"><div class="teacher-portrait" aria-hidden="true"><span></span></div><h3>Педагоги начальной школы</h3><p>Фотографии и профили появятся здесь.</p></article>
-        <article class="teacher placeholder"><div class="teacher-portrait" aria-hidden="true"><span></span></div><h3>Педагоги средней школы</h3><p>Фотографии и профили появятся здесь.</p></article>
-        <article class="teacher placeholder"><div class="teacher-portrait" aria-hidden="true"><span></span></div><h3>Педагоги факультативов</h3><p>Фотографии и профили появятся здесь.</p></article>
-      </div>
-      <template id="teacher-template"><article class="teacher"><img loading="lazy" width="640" height="480" alt=""><h3 data-field="name"></h3><p data-field="subjects"></p><dl><dt>Образование</dt><dd data-field="education"></dd><dt>Опыт</dt><dd data-field="experience"></dd></dl><p data-field="approach"></p></article></template>
+      <div class="teacher-grid"></div>
+      <template id="teacher-template">
+        <article class="teacher">
+          <figure class="teacher-portrait"><img loading="lazy" decoding="async" alt=""></figure>
+          <div class="teacher-profile">
+            <h3 data-field="name"></h3>
+            <p class="teacher-role" data-field="role"></p>
+            <p class="teacher-bio" data-field="bio"></p>
+            <blockquote class="teacher-quote" data-field="quote"></blockquote>
+          </div>
+        </article>
+      </template>
     </div>
   </section>
 

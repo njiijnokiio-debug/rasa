@@ -187,9 +187,17 @@ if (teachers.length) {
     for (const field of card.querySelectorAll('[data-field]')) {
       field.textContent = teacher[field.dataset.field] ?? '';
     }
-    const portrait = card.querySelector('img');
-    portrait.src = teacher.photo;
-    portrait.alt = teacher.name;
+    const frame = card.querySelector('.teacher-portrait');
+    const portrait = frame.querySelector('img');
+    const [, , , previewWidth, width, height] = photos.find(([id]) => id === teacher.photo);
+    frame.dataset.portrait = teacher.portrait;
+    portrait.src = photoUrl(teacher.photo, true);
+    portrait.width = width;
+    portrait.height = height;
+    if (previewWidth < width) {
+      portrait.srcset = `${photoUrl(teacher.photo, true)} ${previewWidth}w, ${photoUrl(teacher.photo)} ${width}w`;
+      portrait.sizes = '(max-width: 720px) 90vw, (max-width: 1050px) 40vw, 24vw';
+    }
     return card;
   });
   document.querySelector('.teacher-grid').replaceChildren(...cards);
