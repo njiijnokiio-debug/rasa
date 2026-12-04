@@ -1,0 +1,4 @@
+const settings = {
+  formEndpoint: '',
+  telegramUrl: '',
+};
