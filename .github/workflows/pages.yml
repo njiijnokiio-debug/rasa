@@ -40,7 +40,7 @@ jobs:
           if not url.startswith("https://"):
               raise SystemExit("GitHub Pages did not provide an HTTPS URL")
 
-          asset_attribute = re.compile(r'((?:src|href)=")([\w.-]+\.(?:js|css))"')
+          asset_attribute = re.compile(r'(?<![A-Za-z0-9_-])((?:src|href)=")([A-Za-z0-9_.-]+[.](?:js|css))"')
 
           def version_asset(match):
               prefix, filename = match.groups()
