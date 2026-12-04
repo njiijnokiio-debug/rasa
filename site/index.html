@@ -131,14 +131,18 @@
 
   <section id="gallery" class="section gallery-section">
     <div class="shell">
-      <div class="section-head"><div><p class="eyebrow"><span></span>Фотогалерея</p><h2>Жизнь «Расы» в кадре</h2></div><p>Уроки, поездки и творчество. Нажмите на фото, чтобы открыть его целиком.</p></div>
-      <div class="filters" aria-label="Категории фотографий" role="group"></div>
-      <div id="gallery-grid" class="gallery-grid"></div>
-      <noscript><div class="gallery-grid"><img class="" src="assets/photos/61.webp" srcset="assets/photos/61-small.webp 680w, assets/photos/61.webp 1280w" sizes="(max-width: 700px) 94vw, 48vw" alt="Занятие в классе" loading="lazy" decoding="async"><img class="" src="assets/photos/57.webp" srcset="assets/photos/57-small.webp 321w, assets/photos/57.webp 720w" sizes="(max-width: 700px) 94vw, 48vw" alt="Площадка перед зданием центра" loading="lazy" decoding="async"><img class="" src="assets/photos/40.webp" srcset="assets/photos/40-small.webp 680w, assets/photos/40.webp 1280w" sizes="(max-width: 700px) 94vw, 48vw" alt="На берегу у гор" loading="lazy" decoding="async"></div></noscript>
-      <div class="gallery-footer">
-        <p id="gallery-status" aria-live="polite"></p>
-        <button type="button" id="more-photos" class="button button-outline" hidden>Показать ещё фото</button>
+      <div class="gallery-heading">
+        <div><p class="eyebrow"><span></span>Фотогалерея</p><h2 id="gallery-title">Жизнь «Расы» в кадре</h2></div>
+        <div class="gallery-controls" role="group" aria-label="Листать фотографии" hidden>
+          <button type="button" class="gallery-prev" aria-controls="gallery-rail" aria-label="Листать влево"><span aria-hidden="true">‹</span></button>
+          <button type="button" class="gallery-next" aria-controls="gallery-rail" aria-label="Листать вправо"><span aria-hidden="true">›</span></button>
+        </div>
       </div>
+      <div class="filters" aria-label="Категории фотографий" role="group"></div>
+      <div id="gallery-rail" class="gallery-rail" role="region" aria-label="Лента фотографий" tabindex="0"></div>
+      <p id="gallery-empty" class="gallery-empty" hidden>Фотографии педагогов появятся здесь.</p>
+      <p id="gallery-status" class="sr-only" aria-live="polite"></p>
+      <noscript><div class="gallery-fallback"><img class="" src="assets/photos/61.webp" srcset="assets/photos/61-small.webp 680w, assets/photos/61.webp 1280w" sizes="(max-width: 700px) 94vw, 48vw" alt="Занятие в классе" loading="lazy" decoding="async"><img class="" src="assets/photos/57.webp" srcset="assets/photos/57-small.webp 321w, assets/photos/57.webp 720w" sizes="(max-width: 700px) 94vw, 48vw" alt="Площадка перед зданием центра" loading="lazy" decoding="async"><img class="" src="assets/photos/40.webp" srcset="assets/photos/40-small.webp 680w, assets/photos/40.webp 1280w" sizes="(max-width: 700px) 94vw, 48vw" alt="На берегу у гор" loading="lazy" decoding="async"></div></noscript>
     </div>
   </section>
 
@@ -219,11 +223,11 @@
   <a href="privacy.html">Политика конфиденциальности</a>
 </div></footer>
 <div class="mobile-action"><a class="button" href="#application">Оставить заявку</a></div>
-<dialog id="lightbox" class="lightbox" aria-labelledby="light-caption">
+<dialog id="lightbox" class="lightbox" aria-label="Просмотр фотографии">
   <div class="lightbox-layout">
     <button class="light-control light-close" type="button" aria-label="Закрыть фотографию">×</button>
     <button class="light-control light-prev" type="button" aria-label="Предыдущая фотография">‹</button>
-    <figure><img alt=""><figcaption id="light-caption" aria-live="polite"></figcaption></figure>
+    <figure><img alt=""><span id="light-status" class="sr-only" aria-live="polite"></span></figure>
     <button class="light-control light-next" type="button" aria-label="Следующая фотография">›</button>
   </div>
 </dialog>

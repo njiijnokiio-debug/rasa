@@ -29,49 +29,42 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const gallery = document.querySelector('#gallery-grid');
+const gallery = document.querySelector('#gallery-rail');
 const filters = document.querySelector('.filters');
 const galleryStatus = document.querySelector('#gallery-status');
-const more = document.querySelector('#more-photos');
+const galleryEmpty = document.querySelector('#gallery-empty');
+const galleryControls = document.querySelector('.gallery-controls');
+const galleryPrev = galleryControls.querySelector('.gallery-prev');
+const galleryNext = galleryControls.querySelector('.gallery-next');
 const lightbox = document.querySelector('#lightbox');
 const lightImage = lightbox.querySelector('img');
-const lightCaption = lightbox.querySelector('figcaption');
-const prev = lightbox.querySelector('.light-prev');
-const next = lightbox.querySelector('.light-next');
+const lightStatus = document.querySelector('#light-status');
+const lightPrev = lightbox.querySelector('.light-prev');
+const lightNext = lightbox.querySelector('.light-next');
 const close = lightbox.querySelector('.light-close');
-const batch = 9;
-let category = 'all';
-let limit = batch;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let displayed = photos;
 let active = 0;
 let trigger;
+let swipeStart;
 
 function photoUrl(id, small = false) {
   return `assets/photos/${String(id).padStart(2, '0')}${small ? '-small' : ''}.webp`;
 }
 
-function makeTile([id, , caption], index) {
+function makeTile([id, , description], index) {
   const button = document.createElement('button');
-  const media = document.createElement('span');
-  const label = document.createElement('span');
-  const expand = document.createElement('span');
   const img = document.createElement('img');
   button.type = 'button';
   button.className = 'gallery-image';
-  const featured = index === 0 && displayed.length >= 3;
-  button.classList.toggle('gallery-image-featured', featured);
-  media.className = 'gallery-media';
-  label.className = 'gallery-caption';
-  label.textContent = caption;
-  expand.className = 'gallery-expand';
-  expand.setAttribute('aria-hidden', 'true');
-  button.setAttribute('aria-label', `Увеличить фото: ${caption}`);
+  button.tabIndex = -1;
+  button.setAttribute('aria-label', `Увеличить фото: ${description}`);
   img.alt = '';
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.src = photoUrl(id, !featured);
-  media.append(img, expand);
-  button.append(media, label);
+  img.draggable = false;
+  img.src = photoUrl(id, true);
+  button.append(img);
   button.addEventListener('click', () => {
     trigger = button;
     active = index;
@@ -82,23 +75,30 @@ function makeTile([id, , caption], index) {
   return button;
 }
 
-function renderGallery() {
-  displayed = category === 'all' ? photos : photos.filter(([, type]) => type === category);
-  gallery.replaceChildren(...displayed.slice(0, limit).map(makeTile));
-  if (!displayed.length) {
-    const empty = document.createElement('p');
-    empty.className = 'gallery-empty';
-    empty.textContent = 'Фотографии педагогов появятся здесь.';
-    gallery.append(empty);
-  }
-  updateGalleryFooter();
+function updateGalleryControls() {
+  const remaining = gallery.scrollWidth - gallery.clientWidth - gallery.scrollLeft;
+  galleryControls.hidden = gallery.scrollWidth <= gallery.clientWidth + 2;
+  galleryPrev.disabled = gallery.scrollLeft <= 2;
+  galleryNext.disabled = remaining <= 2;
 }
 
-function updateGalleryFooter() {
-  more.hidden = limit >= displayed.length;
+function renderGallery(category = 'all') {
+  displayed = category === 'all' ? photos : photos.filter(([, type]) => type === category);
+  gallery.replaceChildren(...displayed.map(makeTile));
+  gallery.hidden = displayed.length === 0;
+  galleryEmpty.hidden = displayed.length > 0;
+  gallery.scrollTo({ left: 0, behavior: 'instant' });
   galleryStatus.textContent = displayed.length
-    ? `Показано ${Math.min(limit, displayed.length)} из ${displayed.length}`
+    ? `Фотографий в категории: ${displayed.length}. Стрелки вправо и влево листают ленту. Enter открывает выбранный кадр.`
     : '';
+  updateGalleryControls();
+}
+
+function moveGallery(direction) {
+  const [first, second] = gallery.children;
+  if (!second) return;
+  const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+  gallery.scrollBy({ left: step * direction, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
 }
 
 for (const [key, label] of Object.entries(categories)) {
@@ -106,53 +106,73 @@ for (const [key, label] of Object.entries(categories)) {
   filter.type = 'button';
   filter.className = 'filter';
   filter.textContent = label;
-  filter.setAttribute('aria-pressed', String(key === category));
+  filter.setAttribute('aria-pressed', String(key === 'all'));
   filter.addEventListener('click', () => {
     filters.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
     filter.setAttribute('aria-pressed', 'true');
-    category = key;
-    limit = batch;
-    renderGallery();
+    renderGallery(key);
   });
   filters.append(filter);
 }
-more.addEventListener('click', () => {
-  const firstAdded = limit;
-  limit += batch;
-  displayed.slice(firstAdded, limit).forEach((photo, index) => {
-    gallery.append(makeTile(photo, firstAdded + index));
-  });
-  updateGalleryFooter();
-  gallery.children[firstAdded]?.focus();
+
+galleryPrev.addEventListener('click', () => moveGallery(-1));
+galleryNext.addEventListener('click', () => moveGallery(1));
+gallery.addEventListener('scroll', updateGalleryControls, { passive: true });
+gallery.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    moveGallery(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+  if (event.target === gallery && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    const left = gallery.getBoundingClientRect().left;
+    [...gallery.children].find(tile => tile.getBoundingClientRect().left >= left - 3)?.click();
+  }
 });
+new ResizeObserver(updateGalleryControls).observe(gallery);
 renderGallery();
 
 function showPhoto() {
-  const [id, , caption] = displayed[active];
+  const [id, , description] = displayed[active];
   lightImage.src = photoUrl(id);
-  lightImage.alt = caption;
-  lightCaption.textContent = `${caption} · ${active + 1} из ${displayed.length}`;
-  prev.disabled = next.disabled = displayed.length < 2;
+  lightImage.alt = description;
+  lightStatus.textContent = `${description} · ${active + 1} из ${displayed.length}`;
+  lightPrev.disabled = lightNext.disabled = displayed.length < 2;
 }
 
 function stepPhoto(direction) {
+  if (displayed.length < 2) return;
   active = (active + direction + displayed.length) % displayed.length;
   showPhoto();
 }
 
 close.addEventListener('click', () => lightbox.close());
-prev.addEventListener('click', () => stepPhoto(-1));
-next.addEventListener('click', () => stepPhoto(1));
+lightPrev.addEventListener('click', () => stepPhoto(-1));
+lightNext.addEventListener('click', () => stepPhoto(1));
 lightbox.addEventListener('click', event => {
   if (event.target === lightbox || event.target.classList.contains('lightbox-layout')) lightbox.close();
 });
-lightbox.addEventListener('close', () => trigger?.focus());
+lightbox.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
 lightbox.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     stepPhoto(event.key === 'ArrowLeft' ? -1 : 1);
   }
 });
+lightbox.addEventListener('touchstart', event => {
+  swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+lightbox.addEventListener('touchcancel', () => { swipeStart = null; });
+lightbox.addEventListener('touchend', event => {
+  if (!swipeStart) return;
+  const end = event.changedTouches[0];
+  const horizontal = end.clientX - swipeStart.clientX;
+  const vertical = end.clientY - swipeStart.clientY;
+  swipeStart = null;
+  if (Math.abs(horizontal) > 48 && Math.abs(horizontal) > Math.abs(vertical) * 1.4) {
+    stepPhoto(horizontal < 0 ? 1 : -1);
+  }
+}, { passive: true });
 
 if (teachers.length) {
   const template = document.querySelector('#teacher-template');
