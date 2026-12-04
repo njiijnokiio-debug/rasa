@@ -49,10 +49,10 @@ let trigger;
 let swipeStart;
 
 function photoUrl(id, small = false) {
-  return `assets/photos/${String(id).padStart(2, '0')}${small ? '-small' : ''}.webp`;
+  return `assets/photos/${String(id).padStart(2, '0')}${small ? '-preview' : '-full'}.webp`;
 }
 
-function makeTile([id, , description], index) {
+function makeTile([id, , description, previewWidth, width, height], index) {
   const button = document.createElement('button');
   const img = document.createElement('img');
   button.type = 'button';
@@ -64,6 +64,12 @@ function makeTile([id, , description], index) {
   img.decoding = 'async';
   img.draggable = false;
   img.src = photoUrl(id, true);
+  img.width = width;
+  img.height = height;
+  if (previewWidth < width) {
+    img.srcset = `${photoUrl(id, true)} ${previewWidth}w, ${photoUrl(id)} ${width}w`;
+    img.sizes = '(max-width: 700px) 82vw, (max-width: 1466px) 42vw, 620px';
+  }
   button.append(img);
   button.addEventListener('click', () => {
     trigger = button;
@@ -194,11 +200,6 @@ const submit = form.querySelector('[type="submit"]');
 const unavailable = document.querySelector('#form-unavailable');
 const status = form.querySelector('.form-status');
 const telegram = document.querySelector('#telegram-link');
-const mobileAction = document.querySelector('.mobile-action');
-const contactObserver = new IntersectionObserver(([entry]) => {
-  mobileAction.classList.toggle('is-away', entry.isIntersecting);
-}, { threshold: 0.1 });
-contactObserver.observe(document.querySelector('#application'));
 const phone = form.elements.phone;
 const name = form.elements.name;
 
