@@ -30,13 +30,26 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           python3 - <<'PY'
+          from hashlib import sha256
           import os
           from pathlib import Path
-          page = Path("site/index.html")
+          import re
+
+          site = Path("site")
           url = os.environ["SITE_URL"].rstrip("/")
           if not url.startswith("https://"):
               raise SystemExit("GitHub Pages did not provide an HTTPS URL")
-          page.write_text(page.read_text().replace("__SITE_URL__", url))
+
+          asset_attribute = re.compile(r'((?:src|href)=")([\w.-]+\.(?:js|css))"')
+
+          def version_asset(match):
+              prefix, filename = match.groups()
+              version = sha256((site / filename).read_bytes()).hexdigest()[:12]
+              return f'{prefix}{filename}?v={version}"'
+
+          for page in site.glob("*.html"):
+              html = page.read_text().replace("__SITE_URL__", url)
+              page.write_text(asset_attribute.sub(version_asset, html))
           PY
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
