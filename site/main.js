@@ -39,7 +39,7 @@ const lightCaption = lightbox.querySelector('figcaption');
 const prev = lightbox.querySelector('.light-prev');
 const next = lightbox.querySelector('.light-next');
 const close = lightbox.querySelector('.light-close');
-const batch = 12;
+const batch = 9;
 let category = 'all';
 let limit = batch;
 let displayed = photos;
@@ -52,15 +52,26 @@ function photoUrl(id, small = false) {
 
 function makeTile([id, , caption], index) {
   const button = document.createElement('button');
+  const media = document.createElement('span');
+  const label = document.createElement('span');
+  const expand = document.createElement('span');
   const img = document.createElement('img');
   button.type = 'button';
   button.className = 'gallery-image';
+  const featured = index === 0 && displayed.length >= 3;
+  button.classList.toggle('gallery-image-featured', featured);
+  media.className = 'gallery-media';
+  label.className = 'gallery-caption';
+  label.textContent = caption;
+  expand.className = 'gallery-expand';
+  expand.setAttribute('aria-hidden', 'true');
   button.setAttribute('aria-label', `Увеличить фото: ${caption}`);
   img.alt = '';
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.src = photoUrl(id, true);
-  button.append(img);
+  img.src = photoUrl(id, !featured);
+  media.append(img, expand);
+  button.append(media, label);
   button.addEventListener('click', () => {
     trigger = button;
     active = index;
@@ -80,8 +91,14 @@ function renderGallery() {
     empty.textContent = 'Фотографии педагогов появятся здесь.';
     gallery.append(empty);
   }
+  updateGalleryFooter();
+}
+
+function updateGalleryFooter() {
   more.hidden = limit >= displayed.length;
-  galleryStatus.textContent = `Показано фотографий: ${Math.min(limit, displayed.length)} из ${displayed.length}.`;
+  galleryStatus.textContent = displayed.length
+    ? `Показано ${Math.min(limit, displayed.length)} из ${displayed.length}`
+    : '';
 }
 
 for (const [key, label] of Object.entries(categories)) {
@@ -102,7 +119,10 @@ for (const [key, label] of Object.entries(categories)) {
 more.addEventListener('click', () => {
   const firstAdded = limit;
   limit += batch;
-  renderGallery();
+  displayed.slice(firstAdded, limit).forEach((photo, index) => {
+    gallery.append(makeTile(photo, firstAdded + index));
+  });
+  updateGalleryFooter();
   gallery.children[firstAdded]?.focus();
 });
 renderGallery();
