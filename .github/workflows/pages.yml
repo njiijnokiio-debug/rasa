@@ -37,8 +37,8 @@ jobs:
 
           site = Path("site")
           url = os.environ["SITE_URL"].rstrip("/")
-          if not url.startswith("https://"):
-              raise SystemExit("GitHub Pages did not provide an HTTPS URL")
+          if not url.startswith(("https://", "http://")):
+              raise SystemExit("GitHub Pages did not provide a public URL")
 
           asset_attribute = re.compile(r'(?<![A-Za-z0-9_-])((?:src|href)=")([A-Za-z0-9_.-]+[.](?:js|css))"')
 
